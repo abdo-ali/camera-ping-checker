@@ -1,0 +1,3 @@
+Model,Status,IP,Hostname,Mac/Sn,AXIS OS,Resource group,UPnP name,Edge host,Warranty,Discontinued date,Apps,Name
+AXIS P3265-LVE,Connected,10.50.1.21,srv01,ACCC8E000021,11.9.60,Site A,AXIS P3265-LVE - ACCC8E000021,edge01,2029-01-01,,0,Main entrance
+AXIS M3086-V,Disconnected,10.50.1.22,srv01,B8A44F000022,11.8.64,Site A,AXIS M3086-V - B8A44F000022,edge01,2028-06-01,,1,Lobby

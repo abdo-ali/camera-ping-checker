@@ -1,0 +1,12 @@
+# Real camera lists contain site IPs/MACs/serials: never commit them.
+*.csv
+*.xlsx
+!tests/fixtures/*.csv
+
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.spec
+.pytest_cache/

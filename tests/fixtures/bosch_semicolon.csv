@@ -1,0 +1,4 @@
+Name;URL;MAC address;Device type;Firmware;Subnet mask
+Gate cam;https://172.20.0.11;00-07-5F-00-00-11;FLEXIDOME IP 5000i;8.40.0029;255.255.0.0
+Parking;172.20.0.12:80;00-07-5F-00-00-12;AUTODOME IP 5000i;8.40.0029;255.255.0.0
+Broken row;;00-07-5F-00-00-13;DINION IP 3000i;8.40.0029;
