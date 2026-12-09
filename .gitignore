@@ -2,6 +2,7 @@
 *.csv
 *.xlsx
 !tests/fixtures/*.csv
+!tests/fixtures/**/*.csv
 
 __pycache__/
 *.pyc

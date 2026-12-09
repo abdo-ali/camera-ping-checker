@@ -20,6 +20,7 @@ RTSP stream URL, and whether your PC is on the same network.
 
 - [What it does](#what-it-does)
 - [Download and install](#download-and-install)
+- [Guided tour](#guided-tour)
 - [What you need](#what-you-need)
 - [Step-by-step use](#step-by-step-use)
 - [Exporting the CSV from each tool](#exporting-the-csv-from-each-tool)
@@ -28,6 +29,7 @@ RTSP stream URL, and whether your PC is on the same network.
 - [Excel report](#excel-report)
 - [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts)
 - [Supported CSV formats](#supported-csv-formats)
+- [Error messages](#error-messages)
 - [Troubleshooting](#troubleshooting)
 - [Run from source / build it yourself](#run-from-source--build-it-yourself)
 - [Project layout](#project-layout)
@@ -46,6 +48,8 @@ RTSP stream URL, and whether your PC is on the same network.
 | Filters and search | Click a colour to show only those cameras. Search by IP, MAC, name or model. |
 | Re-check | Re-ping all, re-ping the selected rows, or repeat every 60 seconds by itself. |
 | Excel report | Saves a colour-coded `.xlsx` file with the result and every original column. |
+| Guided tour | Walks you through every part of the window with built-in demo data. Opens on first start; run it again any time with `F1`. |
+| Clear error messages | Each message says what went wrong and **what to do** (for example: "This is an Excel file, not CSV: save it as CSV UTF-8"). |
 
 The app only **reads the file and sends ping**. It does not log in to cameras, store
 passwords or change camera settings.
@@ -64,6 +68,38 @@ There is no installer. Nothing else needs to be downloaded.
 - **Windows SmartScreen** may show "Windows protected your PC" because the exe is not
   signed. Click **More info**, then **Run anyway**.
 - The first start takes a few seconds. The single exe unpacks itself to a temp folder.
+
+---
+
+## Guided tour
+
+The first time you start the app, a short tour (11 steps) explains how it works. It
+darkens the window, lights up one part at a time and explains it. The tour uses
+**built-in demo data** (12 made-up cameras), so you see every colour before you have a
+file. Your own data is not touched: if a file was open, it comes back when the tour ends.
+
+The tour covers:
+
+1. What the app is for
+2. **How to add the file**: Open CSV or drag and drop; which file type (CSV from SADP / Bosch / Axis); what is not accepted (Excel .xlsx)
+3. **How to check what was read**: file name, number of cameras, vendor, IP and MAC columns in the bottom bar
+4. Choosing a different IP column
+5. **How pinging works**: 4 pings each, 32 at once, the table columns
+6. **What the colours mean** and how to filter by colour
+7. **What you see when it finishes**: the result bar with counts and what to check next
+8. The camera panel: copy IP, web page, RTSP link, network check
+9. Re-ping and auto-repeat
+10. Excel report
+11. What to do next
+
+Use **Next / Back**, the arrow keys, or **Esc** to close. Run it again from
+**Help > Guided tour** or with `F1`.
+
+| Welcome | Adding the file |
+|---|---|
+| ![Tour: welcome](docs/screenshots/07_tour_welcome.png) | ![Tour: open file](docs/screenshots/08_tour_open_file.png) |
+| **Colours** | **Camera panel** |
+| ![Tour: colours](docs/screenshots/09_tour_colours.png) | ![Tour: details](docs/screenshots/10_tour_details.png) |
 
 ---
 
@@ -86,13 +122,23 @@ No administrator rights are needed.
 
 ## Step-by-step use
 
-**1. Start the app.** It opens empty and asks for a file.
+**1. Start the app.** The start screen explains the steps and the colours, with
+buttons to open a file or take the tour. (The very first time, the guided tour opens by itself.)
 
 ![Start screen](docs/screenshots/01_start.png)
 
 **2. Open the CSV.** Click **📂 Open CSV** (or press `Ctrl+O`), or drag the file onto the
-window. Pinging starts by itself. The buttons at the top count each status while the
-results arrive.
+window. Check the bottom bar: it shows the file name, the number of cameras, the vendor,
+and which columns were used for the IP and MAC addresses.
+
+Pinging starts by itself. While it runs, a blue bar above the table says
+*"Pinging… 37 of 200 done"*, and a progress bar shows in the bottom-right corner. Rows
+change colour as their results arrive.
+
+**What you see when it finishes:** the bar changes to a summary, for example
+*"✔ Finished at 10:41: 🟢 150 up · 🟠 5 unstable · 🔴 12 down · ⚪ 2 invalid IP"*. It also
+says what to check next. The bar is green when every camera answered, and orange when
+some did not.
 
 **3. Read the colours.** Each row turns green, orange or red when its ping finishes.
 Click the **Status** column header to sort, so problem cameras come first.
@@ -195,6 +241,8 @@ column from the original CSV. The header row is frozen and has filters.
 |---|---|
 | Open CSV | `Ctrl+O` or drag the file onto the window |
 | Re-ping all | `F5` |
+| Export Excel | `Ctrl+S` |
+| Guided tour | `F1` |
 | Copy IPs of the selected rows | `Ctrl+C` |
 | Open the camera's web page | Double-click the row |
 | Sort | Click a column header |
@@ -222,6 +270,31 @@ If the wrong IP column was picked, choose the right one in the **IP column** lis
 the toolbar. The app then pings again.
 
 Example files: [`tests/fixtures/`](tests/fixtures/).
+
+---
+
+## Error messages
+
+Every message says **what happened** (in bold), then **what to do**. Technical details
+(file path, system error) are under **Show Details…**.
+
+![Example error message](docs/screenshots/11_error_excel.png)
+
+| Message | When | What to do |
+|---|---|---|
+| **This is an Excel file, not CSV** | An `.xlsx` workbook was opened (even if renamed to `.csv`) | In Excel: *File > Save As > CSV UTF-8*, then open the new file |
+| **This is an old Excel file, not CSV** | An `.xls` workbook | Same as above |
+| **This is a PDF file, not CSV** / **This is not a text (CSV) file** | Wrong kind of file | Open the `.csv` that SADP / Bosch / Axis exported |
+| **The file is empty** | The file has no content | Export again with the devices selected |
+| **No cameras in the file** | Column names but no rows | Export again with the devices selected |
+| **File not found** | The file was moved or deleted | Open it from its new place |
+| **Cannot open the file** | The file is open in Excel, or access is denied | Close it in Excel; copy network files to your PC first |
+| **This is a folder** | A folder was dropped on the window | Open the `.csv` file inside it |
+| **Which column has the IP addresses?** | No IP column found | Choose the column from the list |
+| **No IP addresses found** | The chosen column has no valid IPv4 | Pick another column in **IP column** |
+| **Ping could not run** | `ping.exe` is blocked | Allow it in your security software, then **Re-ping all** |
+| **Pinging is not finished** | Export while pinging | Wait, or export anyway (those rows are saved as "Pinging") |
+| **Could not save the report** | The `.xlsx` is open in Excel, or the folder is read-only | Close it in Excel, or save with another name or folder |
 
 ---
 
@@ -271,6 +344,20 @@ You can also pass a file to open: `python main.py cameras.csv`
 .venv/bin/python -m pytest
 ```
 
+38 tests. They also run on Windows in GitHub Actions before every build:
+
+- **Parsing**: SADP, Bosch and Axis column sets; `,` and `;`; UTF-8, UTF-16 and Arabic
+  Windows-1256 files; Excel-guarded cells; English and Arabic Windows ping output.
+- **End to end with real pings**
+  ([`tests/fixtures/realistic/`](tests/fixtures/realistic/)): files shaped like real exports
+  (a SADP export, the same file re-saved by Excel on Arabic Windows, a Bosch Configuration
+  Manager export, an AXIS Device Manager export). Their addresses are chosen so the
+  result is known: `127.0.0.x` always answers, and `192.0.2.x` (a documentation range that is
+  never routed) never answers. A 200-camera list is also pinged.
+- **Bad files**: empty, header only, `.xlsx` renamed to `.csv`, PDF, binary, missing file, folder.
+- **GUI (off-screen)**: open a file and wait for the real pings and the summary bar; error
+  messages; choosing the IP column; walking the whole tour and getting your file back.
+
 **Build the Windows exe**
 
 - **On GitHub (no Windows PC needed):** open *Actions > Build Windows exe > Run workflow*.
@@ -305,10 +392,13 @@ main.py                      entry point
 camera_ping/
   csvparse.py                read CSV, detect delimiter/encoding/columns/vendor
   pinger.py                  run ping, count replies by "TTL=" (works in any Windows language)
+  demo.py                    built-in demo cameras used by the guided tour
+  tour.py                    guided tour overlay
   access.py                  web URL, RTSP URLs, same-subnet check
   export.py                  coloured Excel export
   app.py                     PySide6 window
-tests/                       pytest tests + fake sample CSVs
+tests/                       pytest tests (parsing, real-ping end to end, GUI)
+tests/fixtures/realistic/    fake files shaped like real SADP / Bosch / Axis exports
 tools/make_screenshots.py    regenerates docs/screenshots
 .github/workflows/           builds the Windows exe
 ```
@@ -333,6 +423,10 @@ tools/make_screenshots.py    regenerates docs/screenshots
 **التثبيت:** نزّل [`CameraPingChecker.exe`](https://github.com/abdo-ali/camera-ping-checker/releases/latest/download/CameraPingChecker.exe)
 وشغّله على طول. مش محتاج تثبيت ولا Python ولا أي مكتبات، كله جوه الملف. لو ظهرت رسالة SmartScreen
 اضغط *More info* وبعدين *Run anyway*.
+
+**الجولة التعريفية:** أول مرة تفتح البرنامج بتظهر جولة من 11 خطوة على بيانات تجريبية. بتشرح إزاي تضيف الملف وإيه
+نوعه، وإيه معنى الألوان، وهتشوف إيه لما الفحص يخلص. وتقدر ترجعلها في أي وقت بزرار `F1`. ورسائل الخطأ كلها
+بتقول المشكلة إيه وتعمل إيه عشان تحلها.
 
 **الاستخدام:** افتح ملف الـ CSV أو اسحبه على نافذة البرنامج، والفحص بيبدأ لوحده. اضغط على لون معين عشان يظهرلك
 الكاميرات اللي بالحالة دي بس، واضغط **Export Excel** عشان تحفظ تقرير ملوّن.

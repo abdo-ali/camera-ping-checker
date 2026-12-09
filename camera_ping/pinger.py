@@ -34,6 +34,7 @@ class PingResult:
     replies: int = 0
     sent: int = PING_COUNT
     avg_ms: float | None = None
+    error: str | None = None  # set when ping itself could not run
 
     @property
     def replies_text(self) -> str:
@@ -112,8 +113,8 @@ def ping(ip: str | None, count: int = PING_COUNT, timeout_ms: int = TIMEOUT_MS) 
         out = proc.stdout
     except subprocess.TimeoutExpired as e:
         out = e.stdout or b""
-    except OSError:
-        return PingResult(Status.DOWN, 0, count)
+    except OSError as e:
+        return PingResult(Status.DOWN, 0, count, error=f"Could not run the ping command: {e}")
 
     parse = parse_windows_output if IS_WINDOWS else parse_unix_output
     replies, times = parse(out)

@@ -1,0 +1,4 @@
+"Name","URL","Device type","MAC address","Firmware version","Serial number","Subnet mask"
+"Main gate, north","https://127.0.0.1","FLEXIDOME IP 5100i IR","00-07-5F-A1-00-01","8.71.0066","404011223344556677","255.0.0.0"
+"Car park","127.0.0.5:443","AUTODOME IP starlight 5100i","00-07-5F-A1-00-02","8.71.0066","404011223344556678","255.0.0.0"
+"Warehouse","https://192.0.2.55","DINION IP 3000i IR","00-07-5F-A1-00-03","8.71.0066","404011223344556679","255.255.255.0"

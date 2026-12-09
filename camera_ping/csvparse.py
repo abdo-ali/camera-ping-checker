@@ -40,6 +40,56 @@ NOT_CAMERA_IP = ("gateway", "mask", "subnet", "dns", "ipv6", "server", "edge")
 ENCODINGS = ("utf-8-sig", "cp1256", "latin-1")
 
 
+class FileProblem(Exception):
+    """A file the app cannot use, with a message written for the user."""
+
+    def __init__(self, title: str, message: str, hint: str = ""):
+        super().__init__(f"{title}: {message}")
+        self.title, self.message, self.hint = title, message, hint
+
+
+SAVE_AS_CSV_HINT = (
+    "Open it in Excel, then choose File > Save As > \"CSV UTF-8 (Comma delimited) (*.csv)\", "
+    "and open the new .csv file here. Or export the list again from SADP, Bosch "
+    "Configuration Manager or AXIS Device Manager as CSV."
+)
+
+
+def check_file_type(data: bytes) -> None:
+    """Raise FileProblem for files that are clearly not a CSV text file."""
+    if not data.strip(b" \t\r\n\x00\xef\xbb\xbf\xff\xfe"):
+        raise FileProblem(
+            "The file is empty",
+            "This file has no content.",
+            "Export the camera list again and make sure at least one device is selected "
+            "(in SADP, tick the devices before clicking Export).",
+        )
+    if data.startswith(b"PK\x03\x04"):
+        raise FileProblem(
+            "This is an Excel file, not CSV",
+            "The file is an Excel workbook (.xlsx). The app reads CSV files only.",
+            SAVE_AS_CSV_HINT,
+        )
+    if data.startswith(b"\xd0\xcf\x11\xe0"):
+        raise FileProblem(
+            "This is an old Excel file, not CSV",
+            "The file is an Excel 97-2003 workbook (.xls). The app reads CSV files only.",
+            SAVE_AS_CSV_HINT,
+        )
+    if data.startswith(b"%PDF"):
+        raise FileProblem(
+            "This is a PDF file, not CSV",
+            "PDF files cannot be read.",
+            "Export the camera list as CSV from SADP, Bosch Configuration Manager or AXIS Device Manager.",
+        )
+    if not data.startswith((b"\xff\xfe", b"\xfe\xff")) and b"\x00" in data[:4096]:
+        raise FileProblem(
+            "This is not a text (CSV) file",
+            "The file contains binary data, so it is not a CSV file.",
+            "Choose the .csv file that SADP, Bosch Configuration Manager or AXIS Device Manager exported.",
+        )
+
+
 @dataclass
 class Camera:
     row: dict[str, str]  # original columns, as in the file
@@ -265,6 +315,17 @@ def set_ip_column(cams: CameraList, column: str) -> None:
 
 
 def load_csv(path: str | Path) -> CameraList:
+    """Read a CSV file. Raises FileProblem (user-friendly) or OSError."""
     data = Path(path).read_bytes()
+    check_file_type(data)
     text, enc = decode_bytes(data)
-    return parse_text(text, str(path), enc)
+    cams = parse_text(text, str(path), enc)
+    if not cams.headers:
+        raise FileProblem("The file is empty", "No lines with data were found in the file.")
+    if not cams.cameras:
+        raise FileProblem(
+            "No cameras in the file",
+            "The file has column names but no camera rows under them.",
+            "Export the list again and make sure the devices are selected before exporting.",
+        )
+    return cams
